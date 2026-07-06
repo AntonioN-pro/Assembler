@@ -1,82 +1,293 @@
-# Assembler Hack (Nand2Tetris - Project 6)
+# Assembler Hack
+## Nand2Tetris – Project 6
 
-## Integrantes
+Implementação de um **Assembler para a arquitetura Hack**, desenvolvido como parte do Project 6 do curso **Nand2Tetris**.
 
-- Gabriel Mesquita Torres - 2022020390
-- Antônio Neto de Moura Melo - 20250071160
+O programa traduz arquivos escritos em **Assembly Hack (.asm)** para **código de máquina Hack (.hack)**, permitindo sua execução no CPU Emulator.
 
-## Linguagem
+---
 
-- Python 3.11+ (testado no Windows)
+# Integrantes
 
-## Visao Geral
+- Gabriel Mesquita Torres — 2022020390
+- Antônio Neto de Moura Melo — 20250071160
 
-Este projeto implementa um assembler para a linguagem Assembly Hack, traduzindo arquivos `.asm` para `.hack` em duas passagens:
+---
 
-1. Primeira passagem: coleta labels `(LOOP)` e registra enderecos ROM.
-2. Segunda passagem: resolve variaveis/simbolos e gera codigo binario de 16 bits.
+# Linguagem
 
-## Estrutura do Projeto
+- Python 3.11
 
-```text
+A linguagem foi escolhida por oferecer uma implementação simples, legível e modular, facilitando a separação dos componentes do assembler.
+
+---
+
+# Objetivo
+
+O assembler realiza a tradução completa de programas escritos em Assembly Hack para linguagem de máquina, implementando:
+
+- Tradução de A-Instructions
+- Tradução de C-Instructions
+- Resolução de Labels
+- Resolução de Variáveis
+- Tabela de símbolos completa
+- Arquitetura em duas passagens
+
+---
+
+# Arquitetura
+
+O projeto foi dividido em módulos independentes.
+
+```
 assembler/
-	__init__.py
-	assembler.py      # orquestracao em duas passagens
-	parser.py         # leitura e decomposicao de instrucoes
-	symbol_table.py   # tabela de simbolos
-	code.py           # encoding das instrucoes A e C
-main.py             # CLI
+│
+├── assembler.py      # Coordena toda a tradução
+├── parser.py         # Leitura e análise das instruções
+├── symbol_table.py   # Gerenciamento dos símbolos
+├── code.py           # Conversão para código binário
+└── __init__.py
+
+main.py               # Interface de linha de comando
+
 tests/
-	test_parser.py
-	test_code.py
-	test_assembler.py
+├── test_parser.py
+├── test_code.py
+└── test_assembler.py
 ```
 
-## Build e Execucao
+Cada módulo possui uma responsabilidade específica, facilitando manutenção, testes e reutilização.
 
-### 1. Criar ambiente virtual (opcional, recomendado)
+---
 
-```powershell
+# Funcionamento
+
+O assembler utiliza **duas passagens** sobre o arquivo Assembly.
+
+## Primeira Passagem
+
+Nesta etapa são identificados todos os Labels.
+
+Exemplo:
+
+```
+(LOOP)
+```
+
+O símbolo é armazenado juntamente com o endereço ROM correspondente.
+
+---
+
+## Segunda Passagem
+
+Na segunda leitura são traduzidas todas as instruções.
+
+Durante essa etapa:
+
+- Variáveis são alocadas a partir do endereço 16.
+- Labels são substituídos pelos respectivos endereços.
+- As instruções são convertidas para binário.
+
+---
+
+# Componentes
+
+## Parser
+
+Responsável por:
+
+- remover comentários
+- remover linhas vazias
+- identificar o tipo da instrução
+- separar dest, comp e jump
+
+---
+
+## SymbolTable
+
+Inicializa automaticamente:
+
+- R0–R15
+- SP
+- LCL
+- ARG
+- THIS
+- THAT
+- SCREEN
+- KBD
+
+Também realiza o gerenciamento das variáveis criadas durante a tradução.
+
+---
+
+## Code
+
+Converte instruções para binário utilizando tabelas de mapeamento.
+
+### A-Instruction
+
+```
+@21
+```
+
+↓
+
+```
+0000000000010101
+```
+
+### C-Instruction
+
+```
+D=M
+```
+
+↓
+
+```
+1111110000010000
+```
+
+---
+
+## Assembler
+
+É o módulo responsável por integrar todos os componentes.
+
+Fluxo de execução:
+
+```
+Arquivo .asm
+      │
+      ▼
+ Primeira Passagem
+      │
+      ▼
+Tabela de Símbolos
+      │
+      ▼
+ Segunda Passagem
+      │
+      ▼
+Arquivo .hack
+```
+
+---
+
+# Como executar
+
+## Criar ambiente virtual (opcional)
+
+Windows
+
+```
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 ```
 
-### 2. Executar o assembler
+Linux
 
-```powershell
-python main.py caminho\para\programa.asm
+```
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-Isso gera automaticamente `programa.hack` no mesmo diretorio.
+---
 
-Para definir saida explicita:
+## Executar
 
-```powershell
-python main.py caminho\para\programa.asm -o caminho\para\saida.hack
+```
+python main.py caminho/arquivo.asm
 ```
 
-## Exemplos de Uso
+Exemplo
 
-```powershell
-python main.py projects\06\add.asm
-python main.py projects\06\max.asm
+```
+python main.py projects/06/add.asm
 ```
 
-## Testes
+Também é possível definir o arquivo de saída:
 
-Executar testes automatizados:
-
-```powershell
-python -m unittest discover -s tests -p "test_*.py" -v
+```
+python main.py entrada.asm -o saida.hack
 ```
 
-## Detalhes de Implementacao
+---
 
-- Parser remove comentarios e espacos, e identifica `A_INSTRUCTION`, `C_INSTRUCTION` e `LABEL`.
-- SymbolTable inicia com simbolos predefinidos (`R0`-`R15`, `SP`, `LCL`, `ARG`, `THIS`, `THAT`, `SCREEN`, `KBD`).
-- Variaveis novas sao alocadas a partir do endereco RAM `16`.
-- C-instruction segue o formato `111accccccdddjjj` via tabelas de mapeamento.
+# Testes
 
-## Video de Apresentacao
+Todos os testes automatizados podem ser executados utilizando:
 
-- Link: PREENCHER
+```
+python -m unittest discover -s tests -v
+```
+
+Os testes verificam:
+
+- Parser
+- Conversão das instruções
+- Tradução completa do assembler
+
+---
+
+# Exemplos
+
+Entrada
+
+```
+@2
+D=A
+@3
+D=D+A
+@0
+M=D
+```
+
+Saída
+
+```
+0000000000000010
+1110110000010000
+0000000000000011
+1110000010010000
+0000000000000000
+1110001100001000
+```
+
+---
+
+# Resultados
+
+O assembler foi validado utilizando os programas disponibilizados pelo Project 6 do Nand2Tetris.
+
+Entre eles:
+
+- add.asm
+- max.asm
+- maxL.asm
+- rect.asm
+
+---
+
+# Melhorias Futuras
+
+- Interface gráfica
+- Tradução em lote
+- Relatórios de erros mais detalhados
+- Mensagens de diagnóstico para Assembly inválido
+
+---
+
+# Vídeo de Apresentação
+
+Link:
+
+> Inserir link do vídeo após a gravação.
+
+---
+
+# Referências
+
+- The Elements of Computing Systems
+- Nand2Tetris
+- Project 6 – Assembler
