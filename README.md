@@ -2,8 +2,8 @@
 
 ## Integrantes
 
-- Nome Completo 1 - RA/Matricula: PREENCHER
-- Nome Completo 2 - RA/Matricula: PREENCHER
+- Gabriel Mesquita Torres - 2022020390
+- Antônio Neto de Moura Melo - 20250071160
 
 ## Linguagem
 
